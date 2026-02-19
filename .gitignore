@@ -19,10 +19,9 @@ __pycache__/
 venv/
 
 # Environment variables
-.env
 
 # Configuration files
-config.yaml
+# config.yaml
 mcp_config.json
 extensions_config.json
 
