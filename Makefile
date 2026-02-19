@@ -100,10 +100,13 @@ check:
 		exit 1; \
 	fi
 
+# Virtual environment name for backend
+VENV ?= deer-flow2
+
 # Install all dependencies
 install:
 	@echo "Installing backend dependencies..."
-	@cd backend && uv sync
+	@cd backend && UV_PROJECT_ENVIRONMENT=$(VENV) uv sync
 	@echo "Installing frontend dependencies..."
 	@cd frontend && pnpm install
 	@echo "✓ All dependencies installed"
@@ -163,8 +166,7 @@ dev:
 	@echo ""
 	@echo "Services starting up..."
 	@echo "  → Backend: LangGraph + Gateway"
-	@echo "  → Frontend: Next.js"
-	@echo "  → Nginx: Reverse Proxy"
+	@echo "  → Frontend: Next.js (proxy built-in)"
 	@echo ""
 	@cleanup() { \
 		echo ""; \
@@ -172,9 +174,6 @@ dev:
 		pkill -f "langgraph dev" 2>/dev/null || true; \
 		pkill -f "uvicorn src.gateway.app:app" 2>/dev/null || true; \
 		pkill -f "next dev" 2>/dev/null || true; \
-		nginx -c $(PWD)/docker/nginx/nginx.local.conf -p $(PWD) -s quit 2>/dev/null || true; \
-		sleep 1; \
-		pkill -9 nginx 2>/dev/null || true; \
 		echo "Cleaning up sandbox containers..."; \
 		./scripts/cleanup-containers.sh deer-flow-sandbox 2>/dev/null || true; \
 		echo "✓ All services stopped"; \
@@ -183,35 +182,30 @@ dev:
 	trap cleanup INT TERM; \
 	mkdir -p logs; \
 	echo "Starting LangGraph server..."; \
-	cd backend && NO_COLOR=1 uv run langgraph dev --no-browser --allow-blocking --no-reload > ../logs/langgraph.log 2>&1 & \
+	cd backend && UV_PROJECT_ENVIRONMENT=$(VENV) NO_COLOR=1 uv run langgraph dev --no-browser --allow-blocking --no-reload > ../logs/langgraph.log 2>&1 & \
 	sleep 3; \
 	echo "✓ LangGraph server started on localhost:2024"; \
 	echo "Starting Gateway API..."; \
-	cd backend && uv run uvicorn src.gateway.app:app --host 0.0.0.0 --port 8001 > ../logs/gateway.log 2>&1 & \
+	cd backend && UV_PROJECT_ENVIRONMENT=$(VENV) uv run uvicorn src.gateway.app:app --host 0.0.0.0 --port 8001 > ../logs/gateway.log 2>&1 & \
 	sleep 2; \
 	echo "✓ Gateway API started on localhost:8001"; \
 	echo "Starting Frontend..."; \
 	cd frontend && pnpm run dev > ../logs/frontend.log 2>&1 & \
 	sleep 3; \
 	echo "✓ Frontend started on localhost:3000"; \
-	echo "Starting Nginx reverse proxy..."; \
-	mkdir -p logs && nginx -g 'daemon off;' -c $(PWD)/docker/nginx/nginx.local.conf -p $(PWD) > logs/nginx.log 2>&1 & \
-	sleep 2; \
-	echo "✓ Nginx started on localhost:2026"; \
 	echo ""; \
 	echo "=========================================="; \
 	echo "  DeerFlow is ready!"; \
 	echo "=========================================="; \
 	echo ""; \
-	echo "  🌐 Application: http://localhost:2026"; \
-	echo "  📡 API Gateway: http://localhost:2026/api/*"; \
-	echo "  🤖 LangGraph:   http://localhost:2026/api/langgraph/*"; \
+	echo "  🌐 Application: http://localhost:3000"; \
+	echo "  📡 API Gateway: http://localhost:3000/api/*"; \
+	echo "  🤖 LangGraph:   http://localhost:3000/api/langgraph/*"; \
 	echo ""; \
 	echo "  📋 Logs:"; \
 	echo "     - LangGraph: logs/langgraph.log"; \
 	echo "     - Gateway:   logs/gateway.log"; \
 	echo "     - Frontend:  logs/frontend.log"; \
-	echo "     - Nginx:     logs/nginx.log"; \
 	echo ""; \
 	echo "Press Ctrl+C to stop all services"; \
 	echo ""; \

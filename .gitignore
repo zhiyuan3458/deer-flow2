@@ -44,5 +44,22 @@ logs/
 .pnpm-store
 sandbox_image_cache.tar
 
+# Node.js dependencies
+node_modules/
+frontend/node_modules/
+
+# Next.js build output
+.next/
+frontend/.next/
+out/
+frontend/out/
+
+# Python dependencies and virtual environments
+backend/deer-flow2/
+*.egg-info/
+dist/
+build/
+wheels/
+
 # ignore the legacy `web` folder
 web/
