@@ -39,6 +39,9 @@ def get_available_tools(
     Returns:
         List of available tools.
     """
+    // 配置里的工具（来自 config.yaml 的 tools）
+    // 内置工具（present_file、ask_clarification、view_image、task 等）
+    // MCP 工具（来自 extensions_config.json 里启用的 MCP 服务）
     config = get_app_config()
     loaded_tools = [resolve_variable(tool.use, BaseTool) for tool in config.tools if groups is None or tool.group in groups]
 

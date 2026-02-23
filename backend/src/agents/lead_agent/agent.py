@@ -243,9 +243,11 @@ def make_lead_agent(config: RunnableConfig):
     model_name = config.get("configurable", {}).get("model_name") or config.get("configurable", {}).get("model")
     is_plan_mode = config.get("configurable", {}).get("is_plan_mode", False)
     subagent_enabled = config.get("configurable", {}).get("subagent_enabled", False)
-    max_concurrent_subagents = config.get("configurable", {}).get("max_concurrent_subagents", 3)
+    max_concurrent_subagents = config.get("configurable", {}).get("max_concurrent_subagents", 3) // 表示最大同时执行的subagent数量
     print(f"thinking_enabled: {thinking_enabled}, model_name: {model_name}, is_plan_mode: {is_plan_mode}, subagent_enabled: {subagent_enabled}, max_concurrent_subagents: {max_concurrent_subagents}")
     return create_agent(
+        // 工厂函数，读取config.yaml中的模型配置,来创建 model 实例，本质类似 java 的映射reflection，通过 class 创建 instance
+        // create_chat_model 函数在 models/factory.py 中定义
         model=create_chat_model(name=model_name, thinking_enabled=thinking_enabled),
         tools=get_available_tools(model_name=model_name, subagent_enabled=subagent_enabled),
         middleware=_build_middlewares(config),
